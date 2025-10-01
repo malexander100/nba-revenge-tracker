@@ -1,0 +1,60 @@
+---
+import type { SortField, SortDirection, SortState } from "../types";
+
+interface Props {
+  sortState: SortState;
+}
+
+const { sortState } = Astro.props;
+
+const getSortIcon = (field: SortField, currentField: SortField, direction: SortDirection) => {
+  if (field !== currentField) return "↕";
+  return direction === "asc" ? "↑" : "↓";
+};
+
+const getSortClasses = (field: SortField, currentField: SortField) => {
+  const baseClasses = "px-3 py-2 text-left text-xs uppercase tracking-wider text-slate-500 cursor-pointer hover:text-blue-600 transition-colors";
+  const activeClasses = field === currentField ? "text-blue-600" : "";
+  return `${baseClasses} ${activeClasses}`;
+};
+
+const getSortUrl = (field: SortField, currentField: SortField, currentDirection: SortDirection) => {
+  // If clicking the same field, toggle direction; otherwise use ascending
+  const newDirection = field === currentField 
+    ? (currentDirection === "asc" ? "desc" : "asc")
+    : "asc";
+  return `/?sort=${field}&dir=${newDirection}`;
+};
+---
+
+<thead>
+  <tr>
+    <th class={getSortClasses("date", sortState.field)}>
+      <a href={getSortUrl("date", sortState.field, sortState.direction)} class="block" title="Sort by date">
+        Date <span class="sort-icon">{getSortIcon("date", sortState.field, sortState.direction)}</span>
+      </a>
+    </th>
+    <th class={getSortClasses("player", sortState.field)}>
+      <a href={getSortUrl("player", sortState.field, sortState.direction)} class="block" title="Sort by player">
+        Player <span class="sort-icon">{getSortIcon("player", sortState.field, sortState.direction)}</span>
+      </a>
+    </th>
+    <th class="px-3 py-2 text-left text-xs uppercase tracking-wider text-slate-500">
+      Team
+    </th>
+    <th class="px-3 py-2 text-left text-xs uppercase tracking-wider text-slate-500">
+      Opponent
+    </th>
+    <th class={getSortClasses("spicy", sortState.field)}>
+      <a href={getSortUrl("spicy", sortState.field, sortState.direction)} class="block" title="Sort by spicy level">
+        Spicy <span class="sort-icon">{getSortIcon("spicy", sortState.field, sortState.direction)}</span>
+      </a>
+    </th>
+    <th class="px-3 py-2 text-left text-xs uppercase tracking-wider text-slate-500">
+      Result
+    </th>
+    <th class="px-3 py-2 text-left text-xs uppercase tracking-wider text-slate-500">
+      Player Stats
+    </th>
+  </tr>
+</thead>
